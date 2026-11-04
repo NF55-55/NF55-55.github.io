@@ -240,13 +240,12 @@
         <li>Write an ASCII .vtk file containing the results (stress tensor and displacement field).</li>
         <br>
         <strong>Passing to C++ (OOP and POP) to achieve higher efficiency</strong>.<br>
-        The implementation is similar to what was done in MATLAB but with efficiency in mind:
+        The implementation is similar to what was done in MATLAB but with efficiency in mind, some details:
         <li>Using Eigen template library to make matrix manipulation and operations highly efficient, thanks to lazy evaluation (compile-time simplifications) and SIMD optimization.</li>
         <li>Using .reserve() to avoid dynamic memory reallocations of std::vectors.</li>
         <li>Using stack operations with std::vectors and std::strings.</li>
-        <li>Passing non-trivial method arguments by address or reference.</li>
-        <li>Allowing compiler optimizations (-O3).</li>
-        <li>Using constexpr (objects defined at compile-time/priori) whenever possible.</li>
+        <li>Passing non-trivial function arguments by address or reference.</li>
+        <li>Using constexpr (objects defined at compile-time) whenever possible.</li>
         <li>Allowing the user to choose between single and double precision from "settings" file.</li>
         <li>Integrating via Eigen wrapper the state of the art linear direct solver Intel PARDISO.</li>
         <li>Allowing the user to choose between binary (more efficient) and ASCII .vtk file to store the results.</li>
@@ -396,6 +395,52 @@
             <figcaption>
               <strong>Figure 4:</strong> displacement magnitude as function of time obtained from Abaqus (blue curve) and custom solver (orange curve).
             </figcaption>
+      </figure>
+      <p><strong>A trivial dynamic-implicit NON-linear analysis benchmark was conducted in Abaqus/Standard (commercial code) and custom C++ solver.</strong></p>
+      <p><strong>Details of the model:</strong></p>
+      <ul>
+        <li><strong>Geometry:</strong> plane strain L-shaped beam 3000 mm long for the vertical part while 500 mm long for the horizontal one, 50 mm wide (100 mm wide in the horizontal region) and 100 mm "thick"</li>
+        <li><strong>Material Properties:</strong> isotropic linear elastic (E = 200 GPa, nu = 0.3), density 7.8e-9 t/mm^3.</li>
+        <li><strong>Solver Options:</strong> implicit dynamic (t_tot = 1 s, time-step size = 0.01 s), WITH GEOMETRIC NO-LINEARITY ON, double precision, full Newton-Raphson, direct linear solver.</li>
+        <li><strong>Solver Outputs:</strong> nodal displacements and stress tensor every 0.02 s.</li>
+        <li><strong>Mesh:</strong> structured quad mesh of linear (4-node) quadrilateral full integration (4 integration points) plane strain elements: 245174 elements and 248365 d.o.f..</li>
+        <li><strong>BC and load:</strong> cantilever beam, applied a vertical force at the end corner of the horizontal region, from 0 to -60000 N linearly with time.</li>
+      </ul>
+
+      <p><strong>Below are summarised the benchmark results:</strong></p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Abaqus/Standard</th>
+              <th>Custom C++ code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Runtime solver checking</strong></td>
+              <td>High (user friendly)</td>
+              <td>Absent</td>
+            </tr>
+            <tr>
+              <td><strong>Solving time</strong></td>
+              <td>2284 s or about 38 min 4 s (Baseline)</td>
+              <td class="highlight">414 s or about 6 min 54 s (5.5x faster)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Mean discrepancy: 0.29%(Ux) and 0.70%(Uy).</p>
+      <p>Max discrepancy: 0.82%(Ux) and 1.79%(Uy).</p>
+      <figure class="visual-comparison">
+          <div class="image-grid">
+            <img src="./images/UxNonLinearComparison.png" alt="Ux non linear">
+            <img src="./images/UyNonLinearComparison.png" alt="Uy non linear">
+          </div>
+          <figcaption>
+            <strong>Figure 5:</strong> Displacement field Ux and Uy comparison between Abaqus/Standard and custom C++ code.
+          </figcaption>
       </figure>
     </div>
       
