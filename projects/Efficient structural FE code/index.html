@@ -260,7 +260,7 @@
       <p><strong>Current Development Status:</strong></p>
       <ul>
         <li>
-          <strong>Custom MATLAB code:</strong> Currently restricted to 2D quad elements (full integration).
+          <strong>Custom MATLAB code:</strong> Currently restricted to 4-node quad elements (full integration).
           <ul>
             <li>Linear static solver</li>
             <li>Implicit dynamic linear solver</li>
@@ -268,7 +268,7 @@
           </ul>
         </li>
         <li>
-          <strong>Custom C++ code:</strong> Currently restricted to 2D quad elements (full integration). All modules exploit oneMKL built-in multi-threading capabilities. In addition to that, the non-linear implicity dynamic module uses OpenMP to parallelize some heavy computations of the Newton-Raphson loop.
+          <strong>Custom C++ code:</strong> Currently restricted to quad elements (4-node full int. and 8-node reduced int.). All modules exploit oneMKL built-in multi-threading capabilities. In addition to that, the non-linear implicity dynamic module uses OpenMP to parallelize some heavy computations of the Newton-Raphson loop.
           <ul>
             <li>Linear static solver</li>
             <li>Implicit dynamic linear solver</li>
@@ -440,6 +440,52 @@
           </div>
           <figcaption>
             <strong>Figure 5:</strong> Displacement field Ux and Uy comparison between Abaqus/Standard and custom C++ code.
+          </figcaption>
+      </figure>
+    <p><strong>A simulation similar to the previous one (NON-linear implicit dynamic), but with 8-node quad elements, was conducted in Abaqus/Standard (commercial code) and custom C++ solver.</strong></p>
+      <p><strong>Details of the model:</strong></p>
+      <ul>
+        <li><strong>Geometry:</strong> similar to the previous case.</li>
+        <li><strong>Material Properties:</strong> isotropic linear elastic (E = 200 GPa, nu = 0.3) plane-strain, density 7.8e-9 t/mm^3.</li>
+        <li><strong>Solver Options:</strong> implicit dynamic (t_tot = 1 s, time-step size = 0.01 s), WITH GEOMETRIC NO-LINEARITY ON, double precision, full Newton-Raphson, direct linear solver.</li>
+        <li><strong>Solver Outputs:</strong> nodal displacements and stress tensor every 0.02 s.</li>
+        <li><strong>Mesh:</strong> quad mesh of quadratic (8-node) quadrilateral reduced integration (4 integration points) plane strain elements: 80220 elements and 490630 d.o.f..</li>
+        <li><strong>BC and load:</strong> cantilever beam, applied a vertical force at the end corner of the horizontal region, from 0 to -60000 N linearly with time.</li>
+      </ul>
+
+      <p><strong>Below are summarised the benchmark results:</strong></p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Abaqus/Standard</th>
+              <th>Custom C++ code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Runtime solver checking</strong></td>
+              <td>High (user friendly)</td>
+              <td>Absent</td>
+            </tr>
+            <tr>
+              <td><strong>Solving time</strong></td>
+              <td>1118 s or about 18 min 38 s (Baseline)</td>
+              <td class="highlight">461 s or about 7 min 41 s (2.4x faster)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Mean discrepancy: 0.15%(Ux) and 0.26%(Uy).</p>
+      <p>Max discrepancy: 0.46%(Ux) and 0.87%(Uy).</p>
+      <figure class="visual-comparison">
+          <div class="image-grid">
+            <img src="./images/UyQuadraticMesh.png" alt="Uy quadratic mesh">
+            <img src="./images/UyRelDiffQuadraticMesh.png" alt="Uy rel diff quadratic mesh">
+          </div>
+          <figcaption>
+            <strong>Figure 5:</strong> Displacement Uy at the corner below the one on which the load is applied (left) and relative difference (right), comparison between Abaqus/Standard and custom C++ code.
           </figcaption>
       </figure>
     </div>
